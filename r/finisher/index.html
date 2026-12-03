@@ -195,7 +195,7 @@ input:focus,textarea:focus{outline:2px solid var(--p);border-color:var(--p)}
   $("w-award").textContent = F.award;
   $("w-title").textContent = F.welcomeTitle;
   $("w-text").textContent = F.welcomeText;
-  $("w-min").textContent = F.maxMinutes + 3;
+  $("w-min").textContent = F.welcomeMinutes || (F.maxMinutes + 3);
 
   /* ರೇಟಿಂಗ್ */
   for (var i=1;i<=5;i++){ (function(n){ var b=document.createElement("button"); b.type="button"; b.textContent="★"; b.setAttribute("aria-label", n+" ಸ್ಟಾರ್");
