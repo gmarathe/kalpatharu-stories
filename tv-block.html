@@ -137,12 +137,19 @@ function KTV_BOOT(SRC){
       return '<article class="card"><div class="body">'+top(s)+'<p class="quote'+(long?' clip':'')+'">“'+esc(s.text)+'”</p>'+(long?'<button class="more">ಪೂರ್ತಿ ಓದಿ ↓</button>':'')+who+'</div></article>';
     }
     /* 19 Dec 2026: "ಎಲ್ಲಾ" ನೋಟದಲ್ಲಿ ಎಡಕ್ಕೆ 3 ವಿಡಿಯೋ ಕಾಲಂ, ಬಲಕ್ಕೆ 1 ಬರಹ ಕಾಲಂ */
+    /* 19 Dec 2026: ಒಂದೇ ಪುಟದಲ್ಲಿ ಒಬ್ಬರದೇ ಎರಡು ವಿಡಿಯೋ ಬರದಂತೆ — ಎರಡನೆಯದು ಮುಂದಿನ ಪುಟಕ್ಕೆ */
+    function key(s){return String(s.name||"").toLowerCase().replace(/[^a-z\u0c80-\u0cff]/g,"")}
+    function spread(list,size){var q=list.slice(),out=[];while(q.length){var seen={},page=[],rest=[];q.forEach(function(s){var k=key(s);if(page.length<size&&(!k||!seen[k])){seen[k]=1;page.push(s)}else rest.push(s)});out=out.concat(page);q=rest}return out}
     if(cur.kind==="all"){
-      var nv=Math.ceil(shown*3/4),nt=Math.ceil(shown/4),av=all.filter(function(s){return s.type==="video"}),at=all.filter(function(s){return s.type!=="video"});
-      var sv=av.slice(0,nv),stx=at.slice(0,nt),left=(av.length-sv.length)+(at.length-stx.length);
-      rows=sv.concat(stx);
-      grid.innerHTML='<div class="split"><div>'+sv.map(function(s,i){return card(s,i)}).join("")+'</div><div>'+stx.map(function(s,i){return card(s,sv.length+i)}).join("")+'</div></div>'+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':'');
+      var av=spread(all.filter(function(s){return s.type==="video"}),Math.ceil(PAGE*3/4)),at=all.filter(function(s){return s.type!=="video"});
+      var sv=av.slice(0,Math.ceil(shown*3/4));
+      /* ಬಲ ಕಾಲಂನಲ್ಲಿ ವಿಡಿಯೋ ಸಾಲುಗಳಷ್ಟೇ ಬರಹ; ವಿಡಿಯೋ ಮುಗಿದರೆ ಉಳಿದ ಜಾಗವನ್ನು ಬರಹದಿಂದಲೇ ತುಂಬು */
+      var nr=Math.min(at.length,Math.ceil(sv.length/3)),stx=at.slice(0,nr),ext=at.slice(nr,nr+Math.max(0,shown-sv.length-nr));
+      var left=(av.length-sv.length)+(at.length-nr-ext.length);
+      rows=sv.concat(stx,ext);
+      grid.innerHTML=(sv.length?'<div class="split"><div>'+sv.map(function(s,i){return card(s,i)}).join("")+'</div><div>'+stx.map(function(s,i){return card(s,sv.length+i)}).join("")+'</div></div>':'')+ext.map(function(s,i){return card(s,sv.length+nr+i)}).join("")+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':'');
     } else {
+      if(cur.kind==="video") all=spread(all,PAGE);
       rows=all.slice(0,shown);
       grid.innerHTML=rows.map(card).join("")+(all.length>shown?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+(all.length-shown)+') ↓</button>':'');
     }
