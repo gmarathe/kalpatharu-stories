@@ -171,12 +171,20 @@ function KTV_BOOT(SRC){
       return [].concat.apply([],pages)}
     if(cur.kind==="all"){
       var av=spread(all.filter(function(s){return s.type==="video"}),Math.ceil(PAGE*3/4)),at=all.filter(function(s){return s.type!=="video"});
-      var sv=av.slice(0,Math.ceil(shown*3/4));
-      /* ಬಲ ಕಾಲಂನಲ್ಲಿ ವಿಡಿಯೋ ಸಾಲುಗಳಷ್ಟೇ ಬರಹ; ವಿಡಿಯೋ ಮುಗಿದರೆ ಉಳಿದ ಜಾಗವನ್ನು ಬರಹದಿಂದಲೇ ತುಂಬು */
-      var nr=Math.min(at.length,Math.ceil(sv.length/3)),stx=at.slice(0,nr),ext=at.slice(nr,nr+Math.max(0,shown-sv.length-nr));
-      var left=(av.length-sv.length)+(at.length-nr-ext.length);
-      rows=sv.concat(stx,ext);
-      grid.innerHTML=(sv.length?'<div class="split"><div>'+sv.map(function(s,i){return card(s,i)}).join("")+'</div><div>'+stx.map(function(s,i){return card(s,sv.length+i)}).join("")+'</div></div>':'')+ext.map(function(s,i){return card(s,sv.length+nr+i)}).join("")+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':'');
+      var sv=av.slice(0,Math.ceil(shown*3/4)),ti=0;rows=[];
+      function add(x){rows.push(x);return card(x,rows.length-1)}
+      /* ವಿಡಿಯೋ ಮುಗಿದರೆ ಕೊನೆಯ ಸಾಲಿನ ಖಾಲಿ ಜಾಗವನ್ನು ಬರಹದಿಂದ ತುಂಬು */
+      var fill=(sv.length===av.length&&sv.length%3)?3-sv.length%3:0;
+      var lh=sv.map(add).join("");for(var q=0;q<fill&&ti<at.length;q++)lh+=add(at[ti++]);
+      var rh="";for(var q2=0;q2<Math.ceil(sv.length/3)&&ti<at.length;q2++)rh+=add(at[ti++]);
+      grid.innerHTML=sv.length?'<div class="split"><div>'+lh+'</div><div>'+rh+'</div></div>':'';
+      /* ಬಲ ಕಾಲಂ ಎಡದಷ್ಟೇ ಎತ್ತರ ಆಗುವವರೆಗೆ ಬರಹ ಸೇರಿಸು (ಪಕ್ಕಪಕ್ಕದಲ್ಲಿದ್ದಾಗ ಮಾತ್ರ) */
+      var spl=grid.querySelector(".split");
+      if(spl){var L=spl.children[0],R=spl.children[1];
+        if(R.offsetTop===L.offsetTop){var guard=0;while(ti<at.length&&R.offsetHeight<L.offsetHeight-40&&guard++<60){R.insertAdjacentHTML("beforeend",add(at[ti++]))}}}
+      var extN=Math.max(0,shown-rows.length),eh="";for(var q3=0;q3<extN&&ti<at.length;q3++)eh+=add(at[ti++]);
+      var left=(av.length-sv.length)+(at.length-ti);
+      grid.insertAdjacentHTML("beforeend",eh+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':''));
     } else {
       if(cur.kind==="video") all=spread(all,PAGE);
       rows=all.slice(0,shown);
