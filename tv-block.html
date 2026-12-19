@@ -155,12 +155,12 @@ function KTV_BOOT(SRC){
 }
 (function(){
   function mix(list){ var v=list.filter(function(s){return s.type==="video"}), t=list.filter(function(s){return s.type!=="video"}), out=[];
-    while(v.length||t.length){ if(v.length) out.push(v.shift()); for(var k=0;k<3&&t.length;k++) out.push(t.shift()); } return out; }
+    return v.concat(t); /* 19 Dec 2026: ವಿಡಿಯೋಗಳು ಮೊದಲು, ಬರಹ ಕೊನೆಗೆ */ }
   var done=false; function go(list){ if(done) return; done=true; KTV_BOOT(list); }
   if (KTV_FEED && KTV_FEED.indexOf("http")===0) {
-    var to=setTimeout(function(){ go(KTV_STORIES); }, 6000);
-    fetch(KTV_FEED+(KTV_FEED.indexOf("?")<0?"?":"&")+"action=feed").then(function(r){return r.json()}).then(function(j){ clearTimeout(to); if(j&&j.ok&&j.stories&&j.stories.length) go(mix(j.stories)); else go(KTV_STORIES); }).catch(function(){ clearTimeout(to); go(KTV_STORIES); });
-  } else go(KTV_STORIES);
+    var to=setTimeout(function(){ go(mix(KTV_STORIES)); }, 6000);
+    fetch(KTV_FEED+(KTV_FEED.indexOf("?")<0?"?":"&")+"action=feed").then(function(r){return r.json()}).then(function(j){ clearTimeout(to); if(j&&j.ok&&j.stories&&j.stories.length) go(mix(j.stories)); else go(mix(KTV_STORIES)); }).catch(function(){ clearTimeout(to); go(mix(KTV_STORIES)); });
+  } else go(mix(KTV_STORIES));
 })();
 </script>
 </section>
