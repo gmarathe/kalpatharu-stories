@@ -66,6 +66,7 @@ function KTV_BOOT(SRC){
     /* 19 Dec 2026: ಒಂದೇ ಪುಟದಲ್ಲಿ ಒಬ್ಬರದೇ ಎರಡು ವಿಡಿಯೋ ಬರದಂತೆ — ಎರಡನೆಯದು ಮುಂದಿನ ಪುಟಕ್ಕೆ */
     function key(s){return String(s.name||"").toLowerCase().replace(/[^a-z\u0c80-\u0cff]/g,"")}
     function spread(list,size){var q=list.slice(),pages=[];while(q.length){var seen={},page=[],rest=[];q.forEach(function(s){var k=key(s);if(page.length<size&&(!k||!seen[k])){seen[k]=1;page.push(s)}else rest.push(s)});pages.push(page);q=rest}
+      var flat=[].concat.apply([],pages);pages=[];for(var z=0;z<flat.length;z+=size)pages.push(flat.slice(z,z+size)); /* ಪ್ರದರ್ಶನದ ಪುಟಗಳಂತೆ ಮರು-ವಿಭಾಗ */
       /* ಕೊನೆಯ ಪುಟಗಳಲ್ಲಿ ಉಳಿದ ಪುನರಾವರ್ತನೆಯನ್ನು ಹಿಂದಿನ ಪುಟದ ಬೇರೆಯವರ ಜೊತೆ ಅದಲು-ಬದಲು */
       function ks(p){var o={};p.forEach(function(s){o[key(s)]=(o[key(s)]||0)+1});return o}
       pages.forEach(function(p,pi){var c=ks(p);p.forEach(function(d,di){var k=key(d);if(!k||c[k]<2)return;
