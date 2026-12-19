@@ -19,7 +19,7 @@
 .ktvs .chip{border:1.5px solid #d9d4ee;background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;font-family:inherit}
 .ktvs .chip{background:#fff!important;color:#23264a!important;text-shadow:none!important;box-shadow:none!important}.ktvs .chip.on{background:#1B1F3B!important;color:#fff!important;border-color:#1B1F3B!important}.ktvs .stats{justify-content:flex-start!important}.ktvs .stats span{flex:0 0 auto!important}.ktvs .moreall{background:#fff!important;color:#1B1F3B!important}
 .ktvs .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-.ktvs .split{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.ktvs .split>div{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start}@media(max-width:1000px){.ktvs .split{grid-template-columns:1fr}}@media(max-width:560px){.ktvs .split>div{grid-template-columns:1fr}}
+.ktvs .split{grid-column:1/-1;display:grid;grid-template-columns:3fr 1fr;gap:18px;align-items:start}.ktvs .split>div{display:grid;grid-template-columns:1fr;gap:18px;align-content:start}.ktvs .split>div:first-child{grid-template-columns:repeat(3,1fr)}@media(max-width:1000px){.ktvs .split{grid-template-columns:1fr}}@media(max-width:1000px){.ktvs .split>div:first-child,.ktvs .split>div:last-child{grid-template-columns:1fr 1fr}}@media(max-width:560px){.ktvs .split>div:first-child,.ktvs .split>div:last-child{grid-template-columns:1fr}}
 .ktvs .card{background:var(--card);border-radius:18px;box-shadow:0 6px 24px rgba(27,31,59,.07);overflow:hidden;display:flex;flex-direction:column;border:1px solid #efeafc}
 .ktvs .thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--p),var(--a));cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ktvs .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -136,10 +136,10 @@ function KTV_BOOT(SRC){
       var long=(s.text||"").length>180;
       return '<article class="card"><div class="body">'+top(s)+'<p class="quote'+(long?' clip':'')+'">“'+esc(s.text)+'”</p>'+(long?'<button class="more">ಪೂರ್ತಿ ಓದಿ ↓</button>':'')+who+'</div></article>';
     }
-    /* 19 Dec 2026: "ಎಲ್ಲಾ" ನೋಟದಲ್ಲಿ ಎಡಕ್ಕೆ 2 ವಿಡಿಯೋ ಕಾಲಂ, ಬಲಕ್ಕೆ 2 ಬರಹ ಕಾಲಂ */
+    /* 19 Dec 2026: "ಎಲ್ಲಾ" ನೋಟದಲ್ಲಿ ಎಡಕ್ಕೆ 3 ವಿಡಿಯೋ ಕಾಲಂ, ಬಲಕ್ಕೆ 1 ಬರಹ ಕಾಲಂ */
     if(cur.kind==="all"){
-      var half=Math.ceil(shown/2),av=all.filter(function(s){return s.type==="video"}),at=all.filter(function(s){return s.type!=="video"});
-      var sv=av.slice(0,half),stx=at.slice(0,half),left=(av.length-sv.length)+(at.length-stx.length);
+      var nv=Math.ceil(shown*3/4),nt=Math.ceil(shown/4),av=all.filter(function(s){return s.type==="video"}),at=all.filter(function(s){return s.type!=="video"});
+      var sv=av.slice(0,nv),stx=at.slice(0,nt),left=(av.length-sv.length)+(at.length-stx.length);
       rows=sv.concat(stx);
       grid.innerHTML='<div class="split"><div>'+sv.map(function(s,i){return card(s,i)}).join("")+'</div><div>'+stx.map(function(s,i){return card(s,sv.length+i)}).join("")+'</div></div>'+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':'');
     } else {
