@@ -195,7 +195,7 @@ function KTV_BOOT(SRC){
     return v.concat(t); /* 19 Dec 2026: ವಿಡಿಯೋಗಳು ಮೊದಲು, ಬರಹ ಕೊನೆಗೆ */ }
   var done=false; function go(list){ if(done) return; done=true; KTV_BOOT(list); }
   if (KTV_FEED && KTV_FEED.indexOf("http")===0) {
-    var to=setTimeout(function(){ go(mix(KTV_STORIES)); }, 6000);
+    var to=setTimeout(function(){ go(mix(KTV_STORIES)); }, 15000);
     fetch(KTV_FEED+(KTV_FEED.indexOf("?")<0?"?":"&")+"action=feed").then(function(r){return r.json()}).then(function(j){ clearTimeout(to); if(j&&j.ok&&j.stories&&j.stories.length) go(mix(j.stories)); else go(mix(KTV_STORIES)); }).catch(function(){ clearTimeout(to); go(mix(KTV_STORIES)); });
   } else go(mix(KTV_STORIES));
 })();
