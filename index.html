@@ -29,6 +29,7 @@
 .ktvs .chip{border:1.5px solid #d9d4ee;background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;font-family:inherit}
 .ktvs .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ktvs .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ktvs .split{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.ktvs .split>div{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start}@media(max-width:1000px){.ktvs .split{grid-template-columns:1fr}}@media(max-width:560px){.ktvs .split>div{grid-template-columns:1fr}}
 .ktvs .card{background:var(--card);border-radius:18px;box-shadow:0 6px 24px rgba(27,31,59,.07);overflow:hidden;display:flex;flex-direction:column;border:1px solid #efeafc}
 .ktvs .thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--p),var(--a));cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ktvs .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -120,6 +121,7 @@ function KTV_BOOT(SRC){
   wa.href="https://wa.me/"+KTV_WHATSAPP+"?text="+encodeURIComponent(KTV_WA_TEXT);
 
   var data=SRC.slice();
+  data.forEach(function(s){if(s.program==="Legend")s.program="Diamond"}); /* 19 Dec 2026: Legend ಅನ್ನು Diamond ಜೊತೆ ಸೇರಿಸಲಾಗಿದೆ */
   if(data.some(function(s){return s.sample})) document.getElementById("ktvs-sample").hidden=false;
 
   /* ಅಂಕಿಅಂಶ */
@@ -146,8 +148,8 @@ function KTV_BOOT(SRC){
     [].forEach.call(filt.querySelectorAll(".chip"),function(b){b.classList.toggle("on",cur[b.dataset.k]===b.dataset.v)});
     var rows=data.filter(function(s){return (cur.kind==="all"||s.type===cur.kind)&&(cur.prog==="all"||s.program===cur.prog)});
     if(!rows.length){grid.innerHTML='<div class="empty">ಈ ವಿಭಾಗದಲ್ಲಿ ಇನ್ನೂ ಕಥೆ ಇಲ್ಲ.</div>';return}
-    var all=rows;rows=rows.slice(0,shown);
-    grid.innerHTML=rows.map(function(s,i){
+    var all=rows;
+    function card(s,i){
       var who='<div class="who"><div class="av">'+esc(initial(s.name))+'</div><div><div class="name">'+esc(s.name)+'</div><div class="meta">'+esc(s.place||s.role||"")+(s.program?((s.place||s.role)?' · ':'')+'<span class="tag">'+esc(s.program)+'</span>':'')+'</div></div></div>';
       if(s.type==="video"){
         var img=s.drive?'<img loading="lazy" src="https://drive.google.com/thumbnail?id='+esc(s.drive)+'&sz=w640" alt="" onerror="this.remove()">':s.yt?'<img loading="lazy" src="https://i.ytimg.com/vi/'+esc(s.yt)+'/hqdefault.jpg" alt="">':(s.mux?'<img loading="lazy" src="https://image.mux.com/'+esc(s.mux)+'/thumbnail.jpg?width=640&time=3" alt="" onerror="this.remove()">':'<span style="color:#fff;font-size:40px;opacity:.6">🎥</span>');
@@ -155,7 +157,17 @@ function KTV_BOOT(SRC){
       }
       var long=(s.text||"").length>180;
       return '<article class="card"><div class="body">'+top(s)+'<p class="quote'+(long?' clip':'')+'">“'+esc(s.text)+'”</p>'+(long?'<button class="more">ಪೂರ್ತಿ ಓದಿ ↓</button>':'')+who+'</div></article>';
-    }).join("")+(all.length>shown?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+(all.length-shown)+') ↓</button>':'');
+    }
+    /* 19 Dec 2026: "ಎಲ್ಲಾ" ನೋಟದಲ್ಲಿ ಎಡಕ್ಕೆ 2 ವಿಡಿಯೋ ಕಾಲಂ, ಬಲಕ್ಕೆ 2 ಬರಹ ಕಾಲಂ */
+    if(cur.kind==="all"){
+      var half=Math.ceil(shown/2),av=all.filter(function(s){return s.type==="video"}),at=all.filter(function(s){return s.type!=="video"});
+      var sv=av.slice(0,half),stx=at.slice(0,half),left=(av.length-sv.length)+(at.length-stx.length);
+      rows=sv.concat(stx);
+      grid.innerHTML='<div class="split"><div>'+sv.map(function(s,i){return card(s,i)}).join("")+'</div><div>'+stx.map(function(s,i){return card(s,sv.length+i)}).join("")+'</div></div>'+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':'');
+    } else {
+      rows=all.slice(0,shown);
+      grid.innerHTML=rows.map(card).join("")+(all.length>shown?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+(all.length-shown)+') ↓</button>':'');
+    }
     grid._rows=rows;
   }
   grid.addEventListener("click",function(e){
