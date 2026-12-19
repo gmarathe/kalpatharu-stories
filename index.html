@@ -170,7 +170,7 @@ function KTV_BOOT(SRC){
           for(var x=0;x<pages[j].length;x++){var y=pages[j][x],ky=key(y);if(ky&&c[ky])continue;pages[j][x]=d;p[di]=y;c[k]--;c[ky]=(c[ky]||0)+1;return}}});});
       return [].concat.apply([],pages)}
     if(cur.kind==="all"){
-      var av=spread(all.filter(function(s){return s.type==="video"}),Math.ceil(PAGE*3/4)),at=all.filter(function(s){return s.type!=="video"});
+      var av=spread(all.filter(function(s){return s.type==="video"}),Math.ceil(PAGE*3/4)),at=all.filter(function(s){return s.type!=="video"}).sort(function(x,y){return (y.text||"").length-(x.text||"").length}); /* ಉದ್ದದ ಬರಹಗಳು ಮೊದಲು, ಒಂದು ಸಾಲಿನವು ಕೊನೆಗೆ */
       var sv=av.slice(0,Math.ceil(shown*3/4)),ti=0;rows=[];
       function add(x){rows.push(x);return card(x,rows.length-1)}
       /* ವಿಡಿಯೋ ಮುಗಿದರೆ ಕೊನೆಯ ಸಾಲಿನ ಖಾಲಿ ಜಾಗವನ್ನು ಬರಹದಿಂದ ತುಂಬು */
@@ -189,6 +189,7 @@ function KTV_BOOT(SRC){
       grid.insertAdjacentHTML("beforeend",eh+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':''));
     } else {
       if(cur.kind==="video") all=spread(all,PAGE);
+      if(cur.kind==="text") all=all.slice().sort(function(x,y){return (y.text||"").length-(x.text||"").length});
       rows=all.slice(0,shown);
       grid.innerHTML=rows.map(card).join("")+(all.length>shown?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+(all.length-shown)+') ↓</button>':'');
     }
