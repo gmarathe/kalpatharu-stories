@@ -159,7 +159,9 @@ function KTV_BOOT(SRC){
       /* ಬಲ ಕಾಲಂ ಎಡದಷ್ಟೇ ಎತ್ತರ ಆಗುವವರೆಗೆ ಬರಹ ಸೇರಿಸು (ಪಕ್ಕಪಕ್ಕದಲ್ಲಿದ್ದಾಗ ಮಾತ್ರ) */
       var spl=grid.querySelector(".split");
       if(spl){var L=spl.children[0],R=spl.children[1];
-        if(R.offsetTop===L.offsetTop){var guard=0;while(ti<at.length&&R.offsetHeight<L.offsetHeight-40&&guard++<60){R.insertAdjacentHTML("beforeend",add(at[ti++]))}}}
+        if(R.offsetTop===L.offsetTop){var guard=0;while(ti<at.length&&R.offsetHeight<L.offsetHeight&&guard++<60){R.insertAdjacentHTML("beforeend",add(at[ti++]))}
+          /* ಬರಹ ಕಾಲಂ ವಿಡಿಯೋಗಳಿಗಿಂತ ಕೆಳಗೆ ಚಾಚಬಾರದು — ಹೆಚ್ಚಾದ ಕಾರ್ಡ್ ತೆಗೆದು, ಆ ಜಾಗ ಖಾಲಿ ಬಿಡು */
+          while(R.lastElementChild&&R.offsetHeight>L.offsetHeight+2){R.removeChild(R.lastElementChild);rows.pop();ti--}}}
       var extN=Math.max(0,shown-rows.length),eh="";for(var q3=0;q3<extN&&ti<at.length;q3++)eh+=add(at[ti++]);
       var left=(av.length-sv.length)+(at.length-ti);
       grid.insertAdjacentHTML("beforeend",eh+(left>0?'<button class="moreall" style="grid-column:1/-1">ಇನ್ನಷ್ಟು ಕಥೆಗಳು ('+left+') ↓</button>':''));
